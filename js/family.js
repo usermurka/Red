@@ -359,16 +359,39 @@ const FamilyGame = {
             } catch (err) { /* noop */ }
         });
         row.addEventListener('dragend', () => row.classList.remove('dragging'));
-        const returnRow = () => {
+        const returnRow = (e) => {
             if (this.lockedAfterCheck) return;
+            // Пока в лотке выделена карточка, строки в корзинах «заморожены»:
+            // любой клик/тап по корзине — включая строки с названиями —
+            // кладёт выделенную карточку в ЭТУ корзину и НЕ возвращает строку.
+            // (Без привязки к isTouch: «заморозка» нужна и в узком окне на
+            // десктопе, где выделение тоже работает кликом.)
+            // Проверка placement отсекает случай, когда selectedCard — строка,
+            // перетаскиваемая drag&drop'ом из корзины (dragstart ставит
+            // selectedCard): в drag&drop-флоу заморозка не нужна.
+            if (this.selectedCard && !this.placement[this.selectedCard.sp.id]) {
+                const basket = row.closest('.family-basket');
+                if (basket) {
+                    this.placeInto(basket.dataset.group, basket, this.selectedCard);
+                }
+                return;
+            }
             this.returnToTray(item, row);
         };
-        row.addEventListener('click', returnRow);
+        row.addEventListener('click', (e) => returnRow(e));
         // Надёжный тач-клик для возврата строки из корзины в лоток.
+        // При выделенной карточке returnRow сам делает preventDefault —
+        // здесь его дублировать не нужно.
         row.addEventListener('touchend', (e) => {
             if (this.isTouch) {
+                // preventDefault ОБЯЗАТЕЛЕН: без него браузер после тапа по
+                // строке генерирует системный click по той же строке, а к
+                // тому моменту выделение уже снято (placeInto сбрасывает
+                // selectedCard) — click «вытаскивал» строку обратно в лоток
+                // сразу после помещения. Именно это выглядело как «правка
+                // не работает».
                 e.preventDefault();
-                returnRow();
+                returnRow(e);
             }
         }, { passive: false });
         return row;
