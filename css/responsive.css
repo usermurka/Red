@@ -551,9 +551,27 @@ body {
     clip-path: none;
     flex-shrink: 0;
     overflow: visible !important; /* Убираем внутренний скролл */
-    padding-top: calc(20px + env(safe-area-inset-top)) !important; /* Защита от "чёлки" */
-    box-sizing: border-box;
-  }
+    padding-top: calc(20px + env(safe-area-inset-top)) !important;
+      /* Защита от "чёлки" */
+      box-sizing: border-box;
+    }
+    
+    /* Верхний отступ «от чёлки» оставляет зазор цвета окна
+         (--parchment-light) над более тёмной шапкой игр (--parchment):
+         в «Викторине» и «Найди паре» вверху проступала светлая полоса.
+         Закрываем зазор цветом шапки псевдоэлементом — сам отступ
+         и раскладку не меняем. Кнопки ↺/✕ остаются выше (z-index). */
+    .quiz-scroll::before,
+    .match-scroll::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(20px + env(safe-area-inset-top));
+      background: var(--parchment);
+      pointer-events: none;
+    }
 
   /* Убираем внутренний скролл у самого окна игры, чтобы не было 
      «двойного лифта». Теперь скроллится вся модалка целиком. */
