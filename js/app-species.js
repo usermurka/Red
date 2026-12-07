@@ -737,29 +737,23 @@ updateIsAllHighlightedFlag() {
 
     const markersCount = this.highlightedIds.size;
 
-    // Уникальные виды с выделенными областями
-    const highlightedRegionsSet = new Set();
-    this.regions.forEach(r => {
-      if (r.speciesList) {
-        r.speciesList.forEach(sp => {
-          if (this.highlightedSpeciesRegions.has(sp.speciesId)) {
-            highlightedRegionsSet.add(sp.speciesId);
-          }
-        });
-      }
-    });
-    const regionsCount = highlightedRegionsSet.size;
+    // Выделенные ОБЪЕКТЫ-области: область подсвечена, если выделен хотя бы
+    // один её вид (тот же критерий, что в shouldShowRegion). Объединённая
+    // область (несколько видов) — один объект; отдельные области одного вида
+    // считаются каждая сама по себе, а не схлопываются в «один вид».
+    const regionsCount = this.regions.filter(r =>
+      r.speciesList && r.speciesList.some(sp =>
+        this.highlightedSpeciesRegions.has(sp.speciesId)
+      )
+    ).length;
 
-    // Уникальные виды с выделенными миграциями
-    const highlightedMigrationsSet = new Set();
-    this.migrations.forEach(m => {
-      this.getMigrationSpeciesIds(m).forEach(id => {
-        if (this.highlightedSpeciesMigrations.has(id)) {
-          highlightedMigrationsSet.add(id);
-        }
-      });
-    });
-    const migrationsCount = highlightedMigrationsSet.size;
+    // Выделенные ОБЪЕКТЫ-миграции: линия подсвечена, если выделен её основной
+    // или любой добавленный вид (критерий migrationBelongsToSpecies).
+    const migrationsCount = this.migrations.filter(m =>
+      this.getMigrationSpeciesIds(m).some(id =>
+        this.highlightedSpeciesMigrations.has(id)
+      )
+    ).length;
 
     if (markersCount === 0 && regionsCount === 0 && migrationsCount === 0) {
       container.textContent = 'Ничего не выделено';
@@ -774,10 +768,10 @@ updateIsAllHighlightedFlag() {
       parts.push(`<strong>${markersCount}</strong> ${this.plural(markersCount, 'маркер', 'маркера', 'маркеров')}`);
     }
     if (regionsCount > 0) {
-      parts.push(`<strong>${regionsCount}</strong> ${this.plural(regionsCount, 'вид', 'вида', 'видов')} с областями`);
+      parts.push(`<strong>${regionsCount}</strong> ${this.plural(regionsCount, 'область', 'области', 'областей')}`);
     }
     if (migrationsCount > 0) {
-      parts.push(`<strong>${migrationsCount}</strong> ${this.plural(migrationsCount, 'вид', 'вида', 'видов')} с миграциями`);
+      parts.push(`<strong>${migrationsCount}</strong> ${this.plural(migrationsCount, 'миграция', 'миграции', 'миграций')}`);
     }
 
     container.innerHTML = 'Выделено: ' + parts.join(', ');

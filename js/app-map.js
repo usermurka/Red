@@ -287,14 +287,21 @@ Object.assign(App, {
           }
         });
         this.migrations.forEach(m => {
-          if (m.speciesId && visibleIds.has(m.speciesId)) {
-            this.highlightedSpeciesMigrations.add(m.speciesId);
-          }
+          // Выделяем ВСЕ виды линии: основной и добавленные при объединении
+          // (speciesList). Иначе у неосновных видов иконка миграции в
+          // справочнике остаётся неподсвеченной, хотя линия на карте светится.
+          this.getMigrationSpeciesIds(m).forEach(id => {
+            if (visibleIds.has(id)) this.highlightedSpeciesMigrations.add(id);
+          });
         });
       }
 
       this.render();
-      this.renderSpeciesTree(document.getElementById('species-search').value.trim().toLowerCase());
+      // Справочник не пересобираем: только обновляем классы .highlighted
+      // у уже построенного дерева и текст кнопки. Иначе клик по кнопке
+      // сворачивал раскрытые группы и сбрасывал прокрутку справочника.
+      this.updateSpeciesTreeHighlightState();
+      this.updateIsAllHighlightedFlag();
       this.updateSpeciesBrowseCounter();
     });
 

@@ -669,7 +669,15 @@ const HabitatGame = {
             this.score++;
             this.updateScoreboard();
 
-            // Если собран ВЕСЬ набор биомов вида — карточка закрыта.
+            // «Молниеносный эколог»: верный ответ быстрее 2 секунд —
+            // от показа карточки (questionStartTs в showNextCard) до
+            // первого верного биома. При поздних кликах той же карточки
+            // elapsed уже больше 2 — медаль не дублируется (unlock
+            // идемпотентен).
+            const quickElapsed = (Date.now() - this.questionStartTs) / 1000;
+            if (quickElapsed <= 2) this.unlockAch('quick');
+
+        // Если собран ВЕСЬ набор биомов вида — карточка закрыта.
             if (this._matchedBiomes.size >= needed.length) {
                 this._matchedCurrent = true;
                 this.matchedCount++;
